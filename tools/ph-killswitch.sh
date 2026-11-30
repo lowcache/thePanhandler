@@ -18,7 +18,7 @@ wan=\$(ip -4 route show default | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -n1)
 # No "learn": the test must not rewrite this network's saved mode.
 restore() { \$mode "\$prev" >/dev/null; [ "\$tor_was" = active ] && systemctl start tor.service; }
 trap restore EXIT; trap 'exit 1' TERM INT
-cap() { timeout "\$2" tcpdump -Z root -U -ni "\$wan" -w "\$d/\$1.pcap" "host $CANARY" 2>/dev/null; }
+cap() { timeout "\$2" tcpdump -Z root -U -ni "\$wan" -w "\$d/\$1.pcap" "host $CANARY" 2>/dev/null || true; }
 \$mode direct >/dev/null; sleep 2; cap control 10
 systemctl stop tor.service; \$mode tor >/dev/null; sleep 2; cap clamped 12
 EOF
