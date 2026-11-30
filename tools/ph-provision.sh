@@ -1,6 +1,7 @@
 # ph-provision keys                 — once, before building the image: unlock SSH key → keys/unlock-keys.pub
 # ph-provision card IMAGE DEVICE    — flash + partition + LUKS + populate /base and /persist + split K
 # Run from the repo root. Destructive on DEVICE; asks before touching it.
+# PH_TEST_CARD=1 card …: throwaway card; live shares and Bitwarden untouched, passphrase slot only.
 repo=$PWD
 [ -f "$repo/flake.nix" ] && [ -f "$repo/.sops.yaml" ] || { echo "run from the Panhandler repo root" >&2; exit 64; }
 state=${XDG_DATA_HOME:-$HOME/.local/share}/panhandler
@@ -106,6 +107,14 @@ card() {
   echo
   printf '%s\n' "$lk" >"$tmp/lk"
   $S install -m600 "$tmp/lk" "$tmp/sd/base/ph/ts-locked-authkey"
+
+  # A throwaway card (re-flash test) must not replace the live card's shares or Bitwarden items.
+  if [ -n "${PH_TEST_CARD:-}" ]; then
+    $S cryptsetup luksKillSlot -q --key-file "$tmp/K" "$p3_part" 2
+    sync
+    echo "Test card ready: no laptop share, phone share or Bitwarden items; unlock with the passphrase."
+    return
+  fi
 
   echo "== laptop share + Bitwarden"
   install -d -m700 "$state"
