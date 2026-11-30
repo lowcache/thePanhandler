@@ -17,6 +17,7 @@
     ./probe.nix
     ./clock.nix
     ./hardening.nix
+    ./board.nix
     ./machine-id.nix
   ];
 }

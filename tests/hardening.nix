@@ -1,11 +1,19 @@
-# Runtime hardening on x86_64. vlan 1 plays the hostile uplink (wlan0), vlan 2 the cable.
+# Runtime hardening and the board lockdown on x86_64. vlan 1 plays the hostile uplink (wlan0),
+# vlan 2 the cable.
 # The wlan0 identity (MAC, DHCP options) needs the real radio and is checked on the device.
-{ pkgs, hardeningModule }:
+{
+  pkgs,
+  hardeningModule,
+  boardModule,
+}:
 pkgs.testers.runNixOSTest {
   name = "panhandler-hardening";
 
   nodes.pi = _: {
-    imports = [ hardeningModule ];
+    imports = [
+      hardeningModule
+      boardModule
+    ];
     panhandler.wanInterfaces = [ "eth1" ];
     virtualisation.vlans = [
       1
@@ -50,6 +58,15 @@ pkgs.testers.runNixOSTest {
                   "net.ipv6.conf.all.accept_redirects", "net.ipv6.conf.default.accept_redirects"]:
             assert pi.succeed(f"sysctl -n {k}").strip() == "0", k
         assert pi.succeed("sysctl -n kernel.kexec_load_disabled").strip() == "1"
+
+    with subtest("board: USB jacks locked, no console, peripherals blacklisted"):
+        assert pi.succeed("cat /sys/module/usbcore/parameters/authorized_default").strip() == "2"
+        assert pi.succeed("systemctl is-enabled autovt@tty1.service || true").strip() == "masked"
+        pi.fail("systemctl is-active getty@tty1.service")
+        conf = pi.succeed("modprobe --showconfig")
+        for m in ["bluetooth", "hci_uart", "vc4", "snd_bcm2835", "vchiq"]:
+            assert f"blacklist {m}\n" in conf, m
+        pi.succeed("systemctl cat cpufreq.service | grep -q -- '--max 900000'")
 
     with subtest("no ZFS"):
         pi.fail("systemctl cat zfs-zed.service")

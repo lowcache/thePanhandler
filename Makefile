@@ -110,6 +110,11 @@ cable-share:
 portal:
 	tools/ph-portal.sh $(SSHOPTS) $(PI)
 
+## usb-open: let the USB-A ports take devices until the next boot (phone tether)
+usb-open:
+	$(SSH) 'echo 1 | sudo tee /sys/bus/usb/devices/usb1/authorized_default >/dev/null'
+	@echo ">> USB open until reboot. Plug the phone in and turn on USB tethering."
+
 ## bench: throughput laptop → Pi → Cloudflare, plus Pi CPU
 bench:
 	tools/ph-bench.sh $(SSHOPTS) $(PI)
@@ -150,5 +155,5 @@ verify-card:
 	nix run .#verify-card -- $(DEVICE)
 
 .PHONY: help build image check checks fmt diff deploy rollback generations ssh health bench \
-	cable-debug cable-share portal \
+	cable-debug cable-share portal usb-open \
 	status unlock rekey log provision-keys provision-card verify-card

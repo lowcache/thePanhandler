@@ -122,6 +122,7 @@
       checks.x86_64-linux.hardening = import ./tests/hardening.nix {
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
         hardeningModule = ./modules/hardening.nix;
+        boardModule = ./modules/board.nix;
       };
 
       checks.x86_64-linux.gateway = import ./tests/gateway.nix {

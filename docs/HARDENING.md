@@ -62,6 +62,27 @@
   `boot.kernel.sysctl` (rp_filter, ignore redirects, etc.). Some conflict with
   Tailscale's forwarding needs — reconcile at build.
 
+### Board surface (`modules/board.nix`, 2026-11-21)
+Only the Ethernet port and the Wi-Fi radio stay live.
+- **USB-A jacks:** `usbcore.authorized_default=2` authorizes only devices on ports the
+  device tree marks hardwired (the internal hub and the Ethernet chip). Anything plugged
+  into the four jacks enumerates but no driver binds: no keystroke injection, no
+  storage, no network. The jacks still supply 5 V.
+- **Reopening for the phone tether:** `make usb-open` writes `1` to
+  `/sys/bus/usb/devices/usb1/authorized_default` (needs SSH, so the cable or the
+  tailnet). It lasts until the next boot, and devices already plugged in must be
+  replugged. The `ph-tether` profile stays configured for this.
+- **Blacklisted:** Bluetooth, `vc4` (HDMI/composite, HDMI audio, CEC), analog audio,
+  the camera stack and `vchiq`. No getty on `tty1`.
+  [CEILING]: the firmware and U-Boot still drive HDMI before Linux starts if a monitor
+  is attached at power-on. Upgrade path: `hdmi_blanking`/`disable_*` in the firmware
+  `config.txt`, which needs a firmware-partition rewrite rather than a deploy.
+- **Trade-off:** the optional USB GPS dongle and CSI camera in Lost mode are blocked
+  until this is relaxed.
+- **CPU capped at 900 MHz:** the micro-USB supply logged undervoltage during boot load
+  (2026-11-21). Lower peaks, fewer brownouts. Raise with
+  `powerManagement.cpufreq.max` once the supply is replaced.
+
 ## At-rest / physical — DECISION: physical theft is the PRIMARY vector (v1)
 
 Decided 2026-10-16. The Pi 3B has **no hardware root of trust** (no TPM/secure
