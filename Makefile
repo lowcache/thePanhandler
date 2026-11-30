@@ -115,6 +115,10 @@ usb-open:
 	$(SSH) 'echo 1 | sudo tee /sys/bus/usb/devices/usb1/authorized_default >/dev/null'
 	@echo ">> USB open until reboot. Plug the phone in and turn on USB tethering."
 
+## killswitch: fail-closed proof on the live uplink (tcpdump; cuts the laptop's internet ~25 s)
+killswitch:
+	tools/ph-killswitch.sh $(SSHOPTS) $(PI)
+
 ## bench: throughput laptop → Pi → Cloudflare, plus Pi CPU
 bench:
 	tools/ph-bench.sh $(SSHOPTS) $(PI)
@@ -155,5 +159,5 @@ verify-card:
 	nix run .#verify-card -- $(DEVICE)
 
 .PHONY: help build image check checks fmt diff deploy rollback generations ssh health bench \
-	cable-debug cable-share portal usb-open \
+	cable-debug cable-share portal usb-open killswitch \
 	status unlock rekey log provision-keys provision-card verify-card
