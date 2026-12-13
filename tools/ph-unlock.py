@@ -59,6 +59,9 @@ def cmd_auto(a):
 def cmd_bitwarden(a):
     guard_remote(a.via)
     try:
+        # Unlock on the terminal first: the captured `rbw get` leaves pinentry-curses nowhere to prompt.
+        if subprocess.run(["rbw", "unlock"], check=False).returncode:
+            sys.exit("rbw unlock failed")
         key = subprocess.run(["rbw", "get", BW_ITEM], capture_output=True, check=True).stdout.strip()
     finally:
         subprocess.run(["rbw", "lock"], check=False)

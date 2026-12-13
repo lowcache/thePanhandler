@@ -52,9 +52,22 @@ case "$(persist_state)" in
   *) die "could not read persist state: $(unlock status --via cable 2>&1 | tail -1)" ;;
 esac
 
-say "waiting for the Pi's uplink (connectivity=full)"
-wait_for 120 pi '[ "$(nmcli -g CONNECTIVITY general)" = full ]' ||
-  say "uplink not full yet (captive portal? open http://10.73.0.1:8080)"
+# The Pi's probe verdict, not NM's connectivity: some portals lie to NM (c58b5c1).
+uplink() { pi 'jq -r .verdict /run/ph-uplink/state.json' 2>/dev/null || true; }
+say "waiting for the Pi's uplink"
+opened=
+for ((t = 0; t < 720; t += 3)); do
+  v=$(uplink)
+  [ "$v" = open ] && break
+  # Open the web UI once: on a portal verdict, or after 2 min of anything else.
+  if [ -z "$opened" ] && { [ "$v" = portal ] || ((t >= 120)); }; then
+    say "uplink ${v:-unknown}: opening the web UI for the portal (waiting up to 10 min)"
+    xdg-open http://10.73.0.1:8080 >/dev/null 2>&1 || say "open http://10.73.0.1:8080 yourself"
+    opened=1
+  fi
+  sleep 3
+done
+if [ "$v" = open ]; then say "uplink open"; else say "uplink still ${v:-unknown}; carrying on"; fi
 
 if [ "${BUBBLE:-yes}" = yes ] && [ "$active" = pi-diag ]; then
   say "switching cable to pi-share (bubble follows)"
