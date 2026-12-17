@@ -147,6 +147,7 @@
       checks.x86_64-linux.webui = import ./tests/webd.nix {
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
         webdModule = ./modules/webd.nix;
+        speedtestModule = ./modules/speedtest.nix;
       };
 
       checks.x86_64-linux.webd =

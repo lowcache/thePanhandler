@@ -15,6 +15,7 @@
     ./webd.nix
     ./portal.nix
     ./probe.nix
+    ./speedtest.nix
     ./clock.nix
     ./hardening.nix
     ./board.nix

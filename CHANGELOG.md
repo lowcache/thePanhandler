@@ -4,6 +4,16 @@ Notable changes, newest first. Dates are commit dates.
 
 ## Unreleased
 
+### 2026-12-17: web UI speed test
+- New `ph-speedtest.service` (`modules/speedtest.nix`): on demand only, as its own non-root user,
+  so in Tor mode it measures the Tor path clients get. Latency and jitter (six requests on one
+  connection after a warm-up), then time-boxed download and upload against
+  `panhandler.speedtest.server` (default Cloudflare's speed test API). Caps per run: 25 MB down,
+  10 MB up, 10 s each. Result in `/run/ph-speedtest/result.json`: RAM only, no SSID.
+- webd: `GET /api/speedtest` (running state, last result, rating excellent/good/fair/poor);
+  `POST /api/speedtest` starts the unit (polkit: start only). The UI's Speed Test card sits under
+  Uplink Status. The `webui` VM check runs it end to end against a stand-in server.
+
 ### 2026-11-16: hoboSEC split
 - The generic router is `nixosModules.hobosec` (`modules/` plus the Pi 3, SD-image and sops-nix
   modules it builds on); the author's host values live in `hosts/panhandler.nix`. The login user is

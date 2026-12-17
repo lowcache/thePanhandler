@@ -158,6 +158,26 @@ func routes(nm *NM, allowedNames ...string) http.Handler {
 		mode.CanUseDirect = nm.canUseDirect(r)
 		writeJSON(w, 200, mode)
 	})
+	mux.HandleFunc("GET /api/speedtest", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, nm.SpeedTest())
+	})
+	mux.HandleFunc("POST /api/speedtest", func(w http.ResponseWriter, r *http.Request) {
+		var req struct{}
+		if err := decode(r, &req); err != nil {
+			writeErr(w, err)
+			return
+		}
+		if nm == nil || nm.conn == nil {
+			writeErr(w, errors.New("system bus unavailable"))
+			return
+		}
+		if err := nm.StartSpeedTest(); err != nil {
+			writeErr(w, err)
+			return
+		}
+		log.Printf("speedtest: started by %s", r.RemoteAddr)
+		writeJSON(w, http.StatusAccepted, SpeedTest{Running: true, Last: readSpeed()})
+	})
 	mux.HandleFunc("GET /api/wifi/status", func(w http.ResponseWriter, r *http.Request) {
 		st, err := nm.Status()
 		if err != nil {

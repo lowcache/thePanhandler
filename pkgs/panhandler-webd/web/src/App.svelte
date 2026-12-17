@@ -18,6 +18,7 @@
   import PortalBanner from './lib/components/PortalBanner.svelte';
   import SavedList from './lib/components/SavedList.svelte';
   import ScanTable from './lib/components/ScanTable.svelte';
+  import SpeedTest from './lib/components/SpeedTest.svelte';
   import Toasts from './lib/components/Toasts.svelte';
   import UplinkCard from './lib/components/UplinkCard.svelte';
   import { toast } from './lib/toast.svelte';
@@ -181,6 +182,7 @@
     <div class="top-row">
       <div class="top-col">
         <UplinkCard status={wifiStatus} onStatusChange={handleStatusUpdate} />
+        <SpeedTest />
       </div>
       <div class="top-col">
         <SavedList
@@ -252,6 +254,12 @@
       grid-template-columns: 1.1fr 0.9fr;
       align-items: start;
     }
+  }
+
+  .top-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
   }
 
   .scan-section {

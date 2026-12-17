@@ -133,6 +133,28 @@ export function setEgressMode(mode: EgressMode): Promise<EgressStatus> {
   return request<EgressStatus>('/api/egress', { method: 'POST', body: JSON.stringify({ mode }) });
 }
 
+// The Pi's own speed test (modules/speedtest.nix), through whichever egress mode was active.
+export type SpeedRating = 'excellent' | 'good' | 'fair' | 'poor';
+export interface SpeedResult {
+  finishedAt: string;
+  mode: EgressMode | 'unknown';
+  latencyMs: number;
+  jitterMs: number;
+  downMbps: number;
+  upMbps: number;
+  error: string;
+  rating: SpeedRating | '';
+}
+export interface SpeedTestState { running: boolean; last: SpeedResult | null }
+
+export function fetchSpeedTest(): Promise<SpeedTestState> {
+  return request<SpeedTestState>('/api/speedtest');
+}
+
+export function startSpeedTest(): Promise<SpeedTestState> {
+  return request<SpeedTestState>('/api/speedtest', { method: 'POST', body: '{}' });
+}
+
 export async function fetchWifiScan(refresh = false): Promise<ScanNetwork[]> {
   const q = refresh ? '?refresh=1' : '';
   return request<ScanNetwork[]>(`/api/wifi/scan${q}`);
